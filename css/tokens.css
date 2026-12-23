@@ -1,0 +1,171 @@
+/* ==========================================================================
+   Vela Design System Tokens — Midnight Glass Edition
+   Sleek obsidian dark (#0E1116), smoked translucent sidebar, warm silver ink,
+   and crisp ice-blue accent (#7AA2F7), paired with a cool Porcelain light mode.
+   ========================================================================== */
+
+:root {
+  /* Typography */
+  --font-serif: 'Newsreader', 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  /* Active Space Dynamic Variables (updated live by store/app.js) */
+  --space-hue: 220;
+  --space-sat: 44%;
+  --space-intensity: 0.45;
+  --space-grain: 0.035;
+  --accent-color: #7aa2f7;
+  --accent-ink: #0b0f17;
+  --accent-soft: rgba(122, 162, 247, 0.14);
+
+  /* Light Mode ("Porcelain") Surfaces */
+  --bg-shell: color-mix(
+    in srgb,
+    hsl(var(--space-hue) var(--space-sat) 88%) calc(var(--space-intensity) * 58%),
+    #edf0f5
+  );
+  --bg-canvas: #f5f7fa;
+  --bg-surface: rgba(255, 255, 255, 0.72);
+  --bg-surface-solid: #ffffff;
+  --bg-pill: rgba(255, 255, 255, 0.86);
+  --bg-hover: rgba(15, 23, 42, 0.055);
+  --bg-active: rgba(255, 255, 255, 0.94);
+  --bg-muted: rgba(15, 23, 42, 0.045);
+
+  /* Light Mode Ink */
+  --ink-primary: #111621;
+  --ink-secondary: #535f73;
+  --ink-tertiary: #7e8a9e;
+  --ink-inverse: #f5f7fa;
+
+  /* Hairlines & Elevation */
+  --border-hairline: rgba(15, 23, 42, 0.085);
+  --border-strong: rgba(15, 23, 42, 0.14);
+  --shadow-canvas: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 28px rgba(15, 23, 42, 0.06);
+  --shadow-float: 0 2px 6px rgba(15, 23, 42, 0.06), 0 14px 36px rgba(15, 23, 42, 0.12);
+  --shadow-modal: 0 8px 24px rgba(15, 23, 42, 0.12), 0 32px 72px rgba(15, 23, 42, 0.2);
+
+  /* Concentric Border Radii: outer = inner + shell-padding */
+  --shell-pad: 8px;
+  --radius-outer: 22px;
+  --radius-inner: 14px;
+  --radius-card: 12px;
+  --radius-tile: 11px;
+  --radius-sm: 8px;
+  --radius-pill: 9999px;
+
+  /* Dimensions */
+  --sidebar-width: 248px;
+  --topbar-height: 44px;
+  --mobile-bar-height: 62px;
+
+  /* Spring-like Motion Curves */
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-snappy: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-fast: 150ms;
+  --dur-med: 280ms;
+  --dur-slow: 420ms;
+
+  /* Subtle Inline SVG Film Grain */
+  --grain-svg: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+}
+
+/* Primary Default Dark Mode ("Midnight Glass") */
+[data-theme="dark"] {
+  --bg-shell: color-mix(
+    in srgb,
+    hsl(var(--space-hue) calc(var(--space-sat) * 0.65) 12%) calc(var(--space-intensity) * 65%),
+    #090c10
+  );
+  --bg-canvas: #0e1116;
+  --bg-surface: rgba(22, 27, 36, 0.72);
+  --bg-surface-solid: #141922;
+  --bg-pill: rgba(22, 27, 36, 0.86);
+  --bg-hover: rgba(226, 232, 240, 0.065);
+  --bg-active: rgba(226, 232, 240, 0.11);
+  --bg-muted: rgba(226, 232, 240, 0.05);
+
+  --ink-primary: #eceff4;
+  --ink-secondary: #98a2b3;
+  --ink-tertiary: #667085;
+  --ink-inverse: #0b0f16;
+
+  --border-hairline: rgba(226, 232, 240, 0.08);
+  --border-strong: rgba(226, 232, 240, 0.15);
+  --shadow-canvas: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 14px 36px rgba(0, 0, 0, 0.45);
+  --shadow-float: 0 4px 12px rgba(0, 0, 0, 0.42), 0 18px 42px rgba(0, 0, 0, 0.56);
+  --shadow-modal: 0 16px 40px rgba(0, 0, 0, 0.55), 0 40px 90px rgba(0, 0, 0, 0.72);
+}
+
+/* Base Reset */
+*, *::before, *::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  scroll-behavior: smooth;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ink-primary);
+  background-color: var(--bg-shell);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+input, textarea, [contenteditable="true"], .selectable {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+button, input, textarea, select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 99px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-tertiary);
+}
+
+/* Utility classes */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+.mono { font-family: var(--font-mono); }
+.serif { font-family: var(--font-serif); }
+.hidden { display: none !important; }
