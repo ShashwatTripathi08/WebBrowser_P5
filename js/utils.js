@@ -76,7 +76,13 @@ export function parseFiaUrl(url = 'fia://new') {
   if (url.startsWith('fia://search')) {
     const qStr = url.includes('?') ? url.split('?')[1] : '';
     const params = new URLSearchParams(qStr);
-    return { route: 'search', q: params.get('q') || '', tab: params.get('tab') || 'all', params };
+    return {
+      route: 'search',
+      q: params.get('q') || '',
+      tab: params.get('tab') || 'all',
+      engine: params.get('engine') || '',
+      params
+    };
   }
   if (url.startsWith('fia://read')) {
     const qStr = url.includes('?') ? url.split('?')[1] : '';
