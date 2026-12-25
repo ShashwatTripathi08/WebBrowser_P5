@@ -1,169 +1,80 @@
-<!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<!doctype html>
+<html lang="en" data-theme="light" data-palette="solar-yellow" data-glass="crystal" data-roundness="soft" data-fonts="safari-system" data-motion="fluid" data-specular="on" data-sidebar-side="left" data-start-tone="alabaster">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
-  <meta name="description" content="Vela — A calmer, zero-clutter web browser inspired by Arc, Dia, and Zen Browser, crafted for iPad and mobile." />
-  <meta name="theme-color" content="#0e1116" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Vela" />
-
-  <title>Vela — A calmer browser</title>
-
-  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
-  <link rel="apple-touch-icon" href="./assets/icon.svg" />
-  <link rel="manifest" href="./manifest.json" />
-
-  <!-- Curated Editorial Typography (Newsreader + Inter + JetBrains Mono) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet" />
-
-  <link rel="stylesheet" href="./css/tokens.css" />
-  <link rel="stylesheet" href="./css/layout.css" />
-  <link rel="stylesheet" href="./css/components.css" />
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <meta name="theme-color" content="#F7F7F5"/>
+  <title>Fia</title>
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml"/>
+  <link rel="manifest" href="./manifest.json"/>
+  <link rel="stylesheet" href="./css/tokens.css"/>
+  <link rel="stylesheet" href="./css/app.css"/>
 </head>
 <body>
-  <div class="viewport-stage" id="viewport-stage">
-    <!-- Ambient Per-Space Color Glow & Subtle SVG Film Grain -->
-    <div class="shell-atmosphere" aria-hidden="true"></div>
-    <div class="shell-grain" aria-hidden="true"></div>
+  <!-- Ambient Alabaster Liquid Glass Background Layer (GPU-only, zero layout shift) -->
+  <div class="prism-backdrop" aria-hidden="true">
+    <div class="caustic caustic-1"></div>
+    <div class="caustic caustic-2"></div>
+    <div class="caustic caustic-3"></div>
+    <div class="grain-overlay"></div>
+  </div>
 
-    <div class="browser-shell" id="browser-shell">
-      <!-- Mobile Drawer Dimmed Backdrop -->
-      <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
-
-      <!-- Vertical Frosted Sidebar (Arc + Zen Inspired) -->
-      <aside class="sidebar" aria-label="Spaces and Tabs">
-        <div class="sidebar-top">
-          <div class="sidebar-brand">
-            <span class="sidebar-brand-mark" data-icon="brand"></span>
-            <span>Vela</span>
-          </div>
-          <div class="sidebar-nav-group">
-            <button class="icon-btn" id="nav-back-btn" title="Back" aria-label="Back" data-icon="back"></button>
-            <button class="icon-btn" id="nav-forward-btn" title="Forward" aria-label="Forward" data-icon="forward"></button>
-            <button class="icon-btn" id="nav-refresh-btn" title="Reload" aria-label="Reload" data-icon="refresh"></button>
-            <button class="icon-btn hide-on-mobile" id="sidebar-collapse-btn" title="Hide Sidebar (⌘S)" aria-label="Hide Sidebar" data-icon="sidebar"></button>
-          </div>
-        </div>
-
-        <!-- Integrated Omnibox Trigger Pill -->
-        <button class="sidebar-url-pill" id="sidebar-url-pill" aria-label="Open Command Bar">
-          <span style="display:inline-flex;width:14px;height:14px;color:var(--ink-tertiary)" data-icon="search"></span>
-          <span class="pill-label" id="sidebar-url-label">Search or enter URL…</span>
-          <span class="kbd-cap">⌘K</span>
-        </button>
-
-        <div class="sidebar-scroll">
-          <!-- 3×2 Squircle Favorites Grid -->
-          <div class="favorites-grid" id="favorites-grid" aria-label="Favorites"></div>
-
-          <!-- Active Space Header -->
-          <div class="space-header">
-            <div class="space-title-wrap">
-              <span class="space-dot-badge" id="active-space-dot"></span>
-              <span id="active-space-name">Personal</span>
-            </div>
-            <button class="icon-btn" id="space-theme-btn" title="Space Theme Dial" aria-label="Space Theme Dial" data-icon="palette"></button>
-          </div>
-
-          <!-- Pinned Folders & Tabs -->
-          <div id="pinned-list" style="display:flex;flex-direction:column;gap:4px"></div>
-
-          <!-- Today Ephemeral Tabs -->
-          <div class="today-divider">
-            <span class="today-label">Today</span>
-            <button class="clear-today-btn" id="clear-today-btn">Clear</button>
-          </div>
-          <div id="today-list" style="display:flex;flex-direction:column;gap:1px"></div>
-
-          <button class="new-tab-row" id="new-tab-btn">
-            <span style="display:inline-flex;width:15px;height:15px" data-icon="plus"></span>
-            <span>New Tab</span>
-          </button>
-        </div>
-
-        <!-- Bottom Utility Bar: Library + Space Switcher Dots + Appearance -->
-        <div class="sidebar-footer">
-          <button class="icon-btn" id="sidebar-settings-btn" title="Library & Settings" aria-label="Library & Settings" data-icon="library"></button>
-          <div class="space-dots" id="space-dots" aria-label="Spaces"></div>
-          <button class="icon-btn" id="sidebar-theme-mode-btn" title="Toggle Appearance" aria-label="Toggle Appearance" data-icon="moon"></button>
-        </div>
-      </aside>
-
-      <!-- Main Workspace Canvas (Single or Split View) -->
-      <main class="workspace" aria-label="Browser Workspace">
-        <div class="panes-container" id="panes-container">
-          <!-- Primary Canvas Pane -->
-          <section class="pane is-focused" id="primary-pane">
-            <header class="pane-bar" id="primary-pane-bar">
-              <div class="pane-bar-left">
-                <button class="icon-btn hidden" id="pane-sidebar-toggle" title="Toggle Sidebar (⌘S)" aria-label="Toggle Sidebar" data-icon="sidebar"></button>
-                <button class="breadcrumb-pill" id="breadcrumb-btn" aria-label="Open Command Bar">
-                  <span class="breadcrumb-domain" id="breadcrumb-domain">morning brief</span>
-                  <span class="breadcrumb-sep">/</span>
-                  <span class="breadcrumb-title" id="breadcrumb-title">The Morning Brief</span>
-                </button>
-              </div>
-              <div class="pane-bar-right pane-desktop-controls">
-                <button class="icon-btn" id="pane-boost-btn" title="Boost Page Style" aria-label="Boost Page Style" data-icon="wand"></button>
-                <button class="icon-btn" id="pane-share-btn" title="Copy Clean URL" aria-label="Copy Clean URL" data-icon="share"></button>
-                <button class="icon-btn" id="pane-split-toggle" title="Toggle Split View (⌘\)" aria-label="Toggle Split View" data-icon="split"></button>
-                <button class="pill-btn is-accent" id="pane-chat-btn" style="height:26px;padding:0 10px;font-size:12px">
-                  <span style="display:inline-flex;width:12px;height:12px" data-icon="spark"></span>
-                  Ask
-                </button>
-              </div>
-            </header>
-            <div class="pane-body" id="primary-pane-body"></div>
-          </section>
-
-          <!-- Draggable Split Divider -->
-          <div class="split-divider" id="split-divider" role="separator" aria-orientation="vertical" aria-label="Resize Split View"></div>
-
-          <!-- Secondary Split View Pane (Dia Chat / Notes / Side-by-side Tab) -->
-          <section class="pane is-secondary" id="secondary-pane" aria-label="Split View Pane">
-            <header class="pane-bar">
-              <div class="pane-bar-left">
-                <div class="segmented" style="padding:2px">
-                  <button data-secondary-view="chat" class="is-active" style="height:24px;padding:0 10px;font-size:11.5px">Chat</button>
-                  <button data-secondary-view="notes" style="height:24px;padding:0 10px;font-size:11.5px">Notes</button>
-                  <button data-secondary-view="tab" style="height:24px;padding:0 10px;font-size:11.5px">Tab</button>
-                </div>
-              </div>
-              <div class="pane-bar-right">
-                <button class="icon-btn" id="split-close-btn" title="Close Split" aria-label="Close Split" data-icon="close"></button>
-              </div>
-            </header>
-            <div class="pane-body" id="secondary-pane-body"></div>
-          </section>
-        </div>
-
-        <!-- Mobile / iPhone Floating Bottom Pill Bar (Arc Search Inspired) -->
-        <nav class="mobile-bar" id="mobile-bar" aria-label="Mobile Navigation">
-          <button class="mobile-circle-btn" id="mobile-tabs-btn" aria-label="Tabs and Spaces">
-            <span class="tab-count-badge" id="mobile-tab-count">3</span>
-          </button>
-          <div class="mobile-pill-group">
-            <button class="mobile-url-trigger" id="mobile-url-trigger" aria-label="Search or enter URL">
-              <span class="mobile-url-main" id="mobile-url-main">The Morning Brief</span>
-              <span class="mobile-url-sub" id="mobile-url-sub">Personal · morning brief</span>
-            </button>
-            <button class="icon-btn" id="mobile-newtab-btn" aria-label="New Tab" style="width:36px;height:36px;border-radius:50%;background:var(--bg-muted)" data-icon="plus"></button>
-          </div>
-          <button class="mobile-circle-btn is-primary" id="mobile-ask-btn" aria-label="Search and Ask" data-icon="spark"></button>
-        </nav>
-      </main>
+  <!-- Main Browser Shell (Workspace Rail + Task-List Sidebar + Glass Canvas) -->
+  <div class="app-shell" id="app-shell">
+    <div class="sidebar-cluster glass-surface" id="sidebar-cluster">
+      <nav class="ws-rail" id="ws-rail" aria-label="Workspaces"></nav>
+      <aside class="sidebar-panel" id="sidebar-panel" aria-label="Workspace Tabs"></aside>
     </div>
 
-    <!-- Overlay Root (Command Bar ⌘K, Peek, Theme Dial, Boosts, Settings) -->
-    <div id="overlay-root"></div>
-
-    <!-- Adaptive Toast Notifications -->
-    <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+    <div class="main-column">
+      <header class="topbar glass-surface" id="topbar"></header>
+      <div class="workspace-area" id="workspace-area">
+        <main class="main-pane" id="main-pane"></main>
+        <div class="split-resizer hidden" id="split-resizer" role="separator" aria-orientation="vertical" title="Drag to resize · Double-click to center"></div>
+        <aside class="split-pane-wrap hidden" id="split-pane-wrap" aria-label="Split View Pane"></aside>
+      </div>
+    </div>
   </div>
+
+  <!-- Mobile (<768px) Drawer Backdrop & Floating Liquid Glass Bottom Capsule -->
+  <div class="mobile-backdrop hidden" id="mobile-backdrop"></div>
+  <nav class="mobile-capsule" id="mobile-capsule" aria-label="Mobile Navigation"></nav>
+
+  <!-- Theme & Glass Quick Dial Popover -->
+  <div class="theme-dial glass-surface hidden" id="theme-dial" role="dialog" aria-label="Appearance Dial"></div>
+
+  <!-- Command Bar Spotlight (⌘K) -->
+  <div class="overlay-backdrop hidden" id="cmd-overlay">
+    <div class="cmd-modal glass-surface" role="dialog" aria-modal="true" aria-label="Command Bar">
+      <div class="cmd-input-row">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="fi"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="cmd-input" type="text" placeholder="Search or enter website name" autocomplete="off" spellcheck="false"/>
+        <kbd>ESC</kbd>
+      </div>
+      <div class="cmd-results" id="cmd-results"></div>
+    </div>
+  </div>
+
+  <!-- Peek Glass Preview Sheet -->
+  <div class="overlay-backdrop hidden" id="peek-overlay">
+    <div class="peek-sheet glass-surface" role="dialog" aria-modal="true" aria-label="Link Preview">
+      <div class="peek-head">
+        <span class="peek-domain" id="peek-domain">Preview</span>
+        <div class="peek-acts">
+          <button class="btn-chip" id="peek-expand">Expand</button>
+          <button class="btn-chip" id="peek-split">Split</button>
+          <button class="btn-chip" id="peek-copy">Copy Link</button>
+          <button class="icon-chip" id="peek-close" aria-label="Close Preview">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="peek-body" id="peek-content"></div>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
 
   <script type="module" src="./js/app.js"></script>
 </body>
