@@ -14,9 +14,11 @@ import {
   resetAllState,
   importStateJson
 } from '../state.js';
+import { fetchConfig, saveConfig, testConfig } from '../api.js';
 
 const SECTIONS = [
   { id: 'general', label: 'General', ic: 'settings' },
+  { id: 'search', label: 'Search', ic: 'search' },
   { id: 'glass', label: 'Glass & Theme', ic: 'palette' },
   { id: 'privacy', label: 'Privacy', ic: 'shield' },
   { id: 'rules', label: 'Link Rules', ic: 'route' },
@@ -47,14 +49,24 @@ function renderGeneral(state) {
       <div class="set-row">
         <div class="set-row-info">
           <div class="set-label">Default search engine</div>
-          <div class="set-desc">Fia Live renders integrated results, live news, images, dev docs, and Reader Mode.</div>
+          <div class="set-desc">All searches stay inside Fia unless you disable Stay inside Fia below.</div>
         </div>
         <select class="set-select" data-setting="searchEngine">
           <option value="fia" ${s.searchEngine === 'fia' ? 'selected' : ''}>Fia Live (Integrated)</option>
           <option value="google" ${s.searchEngine === 'google' ? 'selected' : ''}>Google</option>
+          <option value="brave" ${s.searchEngine === 'brave' ? 'selected' : ''}>Brave Search</option>
+          <option value="searxng" ${s.searchEngine === 'searxng' ? 'selected' : ''}>SearXNG</option>
           <option value="ddg" ${s.searchEngine === 'ddg' ? 'selected' : ''}>DuckDuckGo</option>
           <option value="perplexity" ${s.searchEngine === 'perplexity' ? 'selected' : ''}>Perplexity</option>
         </select>
+      </div>
+      ${toggleRow('stayInApp', 'Stay inside Fia', 'Never auto-open Google or another app tab when searching.', s.stayInApp !== false)}
+      <div class="set-row">
+        <div class="set-row-info">
+          <div class="set-label">Real Google & Web Search keys</div>
+          <div class="set-desc">Connect a free Serper.dev Google key, Brave key, or SearXNG server.</div>
+        </div>
+        <button class="btn-chip" data-nav-url="fia://settings?section=search">${icon('search', 13)} Configure Search</button>
       </div>
       <div class="set-row">
         <div class="set-row-info">
@@ -356,10 +368,84 @@ function renderShortcuts(state) {
   `;
 }
 
+function renderSearchSection(state) {
+  const s = state.settings;
+  return `
+    <div class="set-card glass-surface">
+      <div class="set-card-head-row">
+        <h3>Live Search Engine</h3>
+        <span class="set-status-pill" id="srch-status">Checking…</span>
+      </div>
+      <div class="set-row">
+        <div class="set-row-info">
+          <div class="set-label">Default search engine</div>
+          <div class="set-desc">Controls which provider Fia queries first when you search from the URL bar.</div>
+        </div>
+        <select class="set-select" data-setting="searchEngine">
+          <option value="fia" ${s.searchEngine === 'fia' ? 'selected' : ''}>Fia Live (Auto)</option>
+          <option value="google" ${s.searchEngine === 'google' ? 'selected' : ''}>Google</option>
+          <option value="brave" ${s.searchEngine === 'brave' ? 'selected' : ''}>Brave Search</option>
+          <option value="searxng" ${s.searchEngine === 'searxng' ? 'selected' : ''}>SearXNG</option>
+          <option value="ddg" ${s.searchEngine === 'ddg' ? 'selected' : ''}>DuckDuckGo</option>
+          <option value="perplexity" ${s.searchEngine === 'perplexity' ? 'selected' : ''}>Perplexity</option>
+        </select>
+      </div>
+      ${toggleRow('stayInApp', 'Stay inside Fia (recommended)', 'Keeps every search inside Fia instead of opening another browser tab or app.', s.stayInApp !== false)}
+    </div>
+
+    <div class="set-card glass-surface">
+      <h3>Connect Real Google & Web Results</h3>
+      <p class="set-empty-note" style="margin-bottom:12px">
+        Why browsers can’t show raw <code>google.com</code> directly: Google sends <code>X-Frame-Options: SAMEORIGIN</code>, blocking any localhost web app from framing its page. Connecting a free search JSON API below renders <strong>100% real Google results, Featured Answers, Knowledge Graph, People Also Ask, News &amp; Images</strong> natively inside Fia — stored only on your local machine in <code>.fia-config.json</code> (gitignored).
+      </p>
+      <form id="srch-keys-form" class="srch-keys-form">
+        <label class="srch-key-field">
+          <span><strong>Google Search (Serper.dev)</strong> — free 2,500 Google searches, no card required · <a href="https://serper.dev" target="_blank" rel="noopener noreferrer">Get key ↗</a></span>
+          <div class="srch-key-input-row">
+            <input type="password" id="srch-serper-key" placeholder="Paste Serper API key" autocomplete="off"/>
+            <button type="button" class="btn-chip" id="srch-clear-serper">Clear</button>
+          </div>
+          <small class="srch-masked" id="srch-serper-state"></small>
+        </label>
+
+        <label class="srch-key-field">
+          <span><strong>Brave Search API</strong> — optional independent web index · <a href="https://api.search.brave.com" target="_blank" rel="noopener noreferrer">Get key ↗</a></span>
+          <div class="srch-key-input-row">
+            <input type="password" id="srch-brave-key" placeholder="Paste Brave API key" autocomplete="off"/>
+            <button type="button" class="btn-chip" id="srch-clear-brave">Clear</button>
+          </div>
+          <small class="srch-masked" id="srch-brave-state"></small>
+        </label>
+
+        <label class="srch-key-field">
+          <span><strong>SearXNG URL</strong> — optional self-hosted meta-search instance</span>
+          <div class="srch-key-input-row">
+            <input type="url" id="srch-searxng-url" placeholder="https://your-searxng.example.com" autocomplete="off"/>
+            <button type="button" class="btn-chip" id="srch-clear-searxng">Clear</button>
+          </div>
+        </label>
+
+        <div class="srch-key-actions">
+          <button type="submit" class="btn-primary">${icon('check', 14)} Save &amp; Test</button>
+          <span class="srch-test-msg" id="srch-test-msg"></span>
+        </div>
+      </form>
+    </div>
+
+    <div class="set-card glass-surface">
+      <h3>Built-in Free Sources (Active Now)</h3>
+      <p class="set-empty-note">
+        Even without any key, Fia queries Google News RSS, Google Autocomplete, Wikipedia, DuckDuckGo Instant Answers, Dictionary definitions, live FX currency rates, unit conversions, calculator, live weather (<code>wttr.in</code>), GitHub repos, MDN Docs, Stack Overflow, and Hacker News. For unrestricted full-site browsing of Google, YouTube, and Reddit without <code>X-Frame-Options</code> limits, wrap Fia in a native iOS/iPadOS <code>WKWebView</code> app (SwiftUI or Capacitor).
+      </p>
+    </div>
+  `;
+}
+
 export function renderSettingsView(container, { section = 'general', state, actions }) {
   const activeSec = SECTIONS.some((s) => s.id === section) ? section : 'general';
   let contentHtml = '';
   if (activeSec === 'general') contentHtml = renderGeneral(state);
+  else if (activeSec === 'search') contentHtml = renderSearchSection(state);
   else if (activeSec === 'glass') contentHtml = renderGlass(state);
   else if (activeSec === 'privacy') contentHtml = renderPrivacy(state);
   else if (activeSec === 'rules') contentHtml = renderLinkRules(state);
@@ -539,4 +625,74 @@ export function renderSettingsView(container, { section = 'general', state, acti
       renderSettingsView(container, { section: 'shortcuts', state, actions });
     });
   });
+
+  // Search provider live config (Google Serper / Brave / SearXNG)
+  if (activeSec === 'search') {
+    const statusPill = container.querySelector('#srch-status');
+    const serperState = container.querySelector('#srch-serper-state');
+    const braveState = container.querySelector('#srch-brave-state');
+    const searxInput = container.querySelector('#srch-searxng-url');
+    const testMsg = container.querySelector('#srch-test-msg');
+
+    const paintStatus = (cfg) => {
+      if (!statusPill) return;
+      const p = cfg?.providers || {};
+      if (p.serper) {
+        statusPill.textContent = 'Google API Connected';
+        statusPill.classList.add('is-live');
+      } else if (p.brave) {
+        statusPill.textContent = 'Brave API Connected';
+        statusPill.classList.add('is-live');
+      } else if (p.searxng) {
+        statusPill.textContent = 'SearXNG Connected';
+        statusPill.classList.add('is-live');
+      } else {
+        statusPill.textContent = 'Free Live Mode';
+        statusPill.classList.remove('is-live');
+      }
+      if (serperState) serperState.textContent = p.serper ? `Saved: ${cfg.masked?.serperApiKey || 'active'}` : 'Not connected';
+      if (braveState) braveState.textContent = p.brave ? `Saved: ${cfg.masked?.braveApiKey || 'active'}` : 'Not connected';
+      if (searxInput && cfg?.masked?.searxngUrl) searxInput.value = cfg.masked.searxngUrl;
+    };
+
+    fetchConfig().then((cfg) => paintStatus(cfg));
+
+    container.querySelector('#srch-keys-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (testMsg) testMsg.textContent = 'Saving & testing…';
+      try {
+        const serperApiKey = container.querySelector('#srch-serper-key').value.trim();
+        const braveApiKey = container.querySelector('#srch-brave-key').value.trim();
+        const searxngUrl = searxInput.value.trim();
+        const saved = await saveConfig({ serperApiKey, braveApiKey, searxngUrl });
+        container.querySelector('#srch-serper-key').value = '';
+        container.querySelector('#srch-brave-key').value = '';
+        paintStatus(saved);
+        const test = await testConfig();
+        if (test?.ok) {
+          if (testMsg) testMsg.textContent = `Connected: ${test.provider} (${test.count} live results)`;
+          actions.toast(`Search connected: ${test.provider}`);
+        } else {
+          if (testMsg) testMsg.textContent = test?.error || 'Saved, but no live API key active.';
+          actions.toast('Search config saved');
+        }
+      } catch (err) {
+        if (testMsg) testMsg.textContent = `Failed: ${err.message}`;
+      }
+    });
+
+    container.querySelector('#srch-clear-serper')?.addEventListener('click', async () => {
+      paintStatus(await saveConfig({ clearSerper: true }));
+      if (testMsg) testMsg.textContent = 'Google Serper key cleared.';
+    });
+    container.querySelector('#srch-clear-brave')?.addEventListener('click', async () => {
+      paintStatus(await saveConfig({ clearBrave: true }));
+      if (testMsg) testMsg.textContent = 'Brave key cleared.';
+    });
+    container.querySelector('#srch-clear-searxng')?.addEventListener('click', async () => {
+      if (searxInput) searxInput.value = '';
+      paintStatus(await saveConfig({ clearSearxng: true }));
+      if (testMsg) testMsg.textContent = 'SearXNG URL cleared.';
+    });
+  }
 }
