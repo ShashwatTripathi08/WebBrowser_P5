@@ -26,7 +26,7 @@ import {
   copyToClipboard,
   externalSearchUrl
 } from './utils.js';
-import { fetchSuggestions, fetchReader } from './api.js';
+import { fetchSuggestions, fetchReader, checkCanEmbed } from './api.js';
 import { renderNewTab, unmountNewTab } from './views/newtab.js';
 import { renderSearchView } from './views/search.js';
 import { renderReaderView } from './views/reader.js';
@@ -197,12 +197,13 @@ function navigateInput(raw, tabOverride = 'all') {
   const norm = normalizeInput(raw);
   if (norm.kind === 'search') {
     const eng = state.settings.searchEngine || 'fia';
-    if (eng !== 'fia') {
+    const stayInApp = state.settings.stayInApp !== false;
+    if (!stayInApp && (eng === 'google' || eng === 'ddg' || eng === 'perplexity')) {
       window.open(externalSearchUrl(eng, norm.query), '_blank', 'noopener,noreferrer');
       toast(`Opened search in ${eng}`);
       return;
     }
-    navigate(`fia://search?q=${encodeURIComponent(norm.query)}&tab=${encodeURIComponent(tabOverride)}`);
+    navigate(`fia://search?q=${encodeURIComponent(norm.query)}&tab=${encodeURIComponent(tabOverride)}&engine=${encodeURIComponent(eng)}`);
     return;
   }
   if (norm.kind === 'url') {
@@ -1161,7 +1162,12 @@ function renderMain() {
     if (parsed.route === 'new') {
       renderNewTab(mainEl, { state, ws, actions });
     } else if (parsed.route === 'search') {
-      renderSearchView(mainEl, { query: parsed.q, tab: parsed.tab || 'all', actions });
+      renderSearchView(mainEl, {
+        query: parsed.q,
+        tab: parsed.tab || 'all',
+        engine: parsed.engine || state.settings.searchEngine || 'fia',
+        actions
+      });
     } else if (parsed.route === 'read') {
       renderReaderView(mainEl, { url: parsed.target, state, actions });
     } else if (parsed.route === 'settings') {
@@ -1177,10 +1183,35 @@ function renderMain() {
               <a class="icon-chip" href="${escapeHtml(parsed.target)}" target="_blank" rel="noopener noreferrer" title="Open externally">${icon('external', 14)}</a>
             </div>
           </div>
-          <iframe class="web-iframe" src="${escapeHtml(parsed.target)}" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"></iframe>
+          <div class="web-frame-body" id="wf-body" style="flex:1;position:relative;display:flex;flex-direction:column;min-height:0;">
+            <div class="empty-state glass-surface" style="margin:auto;">${icon('globe', 24)}<p>Checking live embed support for ${escapeHtml(dom || 'site')}…</p></div>
+          </div>
         </div>
       `;
       mainEl.querySelector('#wf-reader')?.addEventListener('click', () => actions.openReader(parsed.target));
+      const bodyEl = mainEl.querySelector('#wf-body');
+      checkCanEmbed(parsed.target).then((res) => {
+        if (!bodyEl || !bodyEl.isConnected) return;
+        if (res?.embeddable) {
+          bodyEl.innerHTML = `<iframe class="web-iframe" src="${escapeHtml(parsed.target)}" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"></iframe>`;
+        } else {
+          bodyEl.innerHTML = `
+            <div class="empty-state glass-surface" style="margin:auto;max-width:460px;">
+              ${icon('shield', 28)}
+              <h3 style="margin:6px 0 4px;font-size:15px;">${escapeHtml(dom || 'This site')} blocks web iframes</h3>
+              <p style="font-size:13px;line-height:1.5;color:var(--ink-muted);">
+                ${escapeHtml(res?.reason || 'The site sends X-Frame-Options/CSP headers that prevent web browsers from framing it inside localhost.')}
+                A native iOS/iPadOS <code>WKWebView</code> app has no such limit.
+              </p>
+              <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;justify-content:center;">
+                <button class="btn-primary" id="wf-open-reader">${icon('book', 14)} Open in Fia Reader</button>
+                <a class="btn-chip" href="${escapeHtml(parsed.target)}" target="_blank" rel="noopener noreferrer">${icon('external', 13)} Open externally</a>
+              </div>
+            </div>
+          `;
+          bodyEl.querySelector('#wf-open-reader')?.addEventListener('click', () => actions.openReader(parsed.target));
+        }
+      });
     }
   }
 

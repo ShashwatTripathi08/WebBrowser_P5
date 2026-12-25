@@ -174,7 +174,8 @@ export function createDefaultState() {
       motion: 'fluid', // 'fluid' | 'snappy' | 'reduced'
       sidebarSide: 'left', // 'left' | 'right'
       sidebarCollapsed: false,
-      searchEngine: 'fia', // 'fia' | 'google' | 'ddg' | 'perplexity'
+      searchEngine: 'fia', // 'fia' | 'google' | 'brave' | 'searxng' | 'ddg' | 'perplexity'
+      stayInApp: true, // keep searches inside Fia instead of opening external browser tabs
       autoArchiveHours: 12, // 0 = never
       restoreSession: true,
       showNewTabClock: true,

@@ -1,6 +1,6 @@
 // ==========================================================================
-// Fia v2 — Live Search, Autocomplete & Reader API Client
-// Uses the running Fia Lab backend at /api/*
+// Fia — Live Search, Autocomplete, Config, Embed-Check & Reader API Client
+// Uses the running Fia backend at /api/*
 // ==========================================================================
 
 const suggestCache = new Map();
@@ -8,6 +8,10 @@ const searchCache = new Map();
 const readerCache = new Map();
 
 let suggestAbort = null;
+
+export function clearSearchCache() {
+  searchCache.clear();
+}
 
 export async function fetchSuggestions(query) {
   const q = (query || '').trim();
@@ -34,14 +38,14 @@ export async function fetchSuggestions(query) {
   }
 }
 
-export async function fetchSearch(query, tab = 'all') {
+export async function fetchSearch(query, tab = 'all', engine = 'fia') {
   const q = (query || '').trim();
   if (!q) return null;
-  const k = `${tab}:${q.toLowerCase()}`;
+  const k = `${tab}:${engine}:${q.toLowerCase()}`;
   const hit = searchCache.get(k);
   if (hit && Date.now() - hit.at < 90_000) return hit.data;
 
-  const res = await fetch(`/api/search?q=${encodeURIComponent(q)}&tab=${encodeURIComponent(tab)}`);
+  const res = await fetch(`/api/search?q=${encodeURIComponent(q)}&tab=${encodeURIComponent(tab)}&engine=${encodeURIComponent(engine)}`);
   if (!res.ok) throw new Error(`Search failed (${res.status})`);
   const data = await res.json();
   if (searchCache.size > 40) searchCache.clear();
@@ -71,6 +75,16 @@ export async function fetchReader(targetUrl) {
   }
 }
 
+export async function checkCanEmbed(targetUrl) {
+  try {
+    const res = await fetch(`/api/can-embed?url=${encodeURIComponent(targetUrl)}`);
+    if (!res.ok) return { embeddable: false, reason: 'Check failed.' };
+    return await res.json();
+  } catch {
+    return { embeddable: false, reason: 'Unable to check framing headers.' };
+  }
+}
+
 export async function fetchConfig() {
   try {
     const res = await fetch('/api/config');
@@ -79,4 +93,20 @@ export async function fetchConfig() {
   } catch {
     return null;
   }
+}
+
+export async function saveConfig(patch) {
+  const res = await fetch('/api/config', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(patch || {})
+  });
+  const data = await res.json();
+  if (data?.ok) clearSearchCache();
+  return data;
+}
+
+export async function testConfig() {
+  const res = await fetch('/api/config/test', { method: 'POST' });
+  return res.json();
 }
