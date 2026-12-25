@@ -1,12 +1,11 @@
 {
-  "name": "Vela Browser",
-  "short_name": "Vela",
-  "description": "A calmer, zero-clutter web browser inspired by Arc, Dia, and Zen — designed for iPad and mobile.",
-  "start_url": "./index.html",
+  "name": "Fia",
+  "short_name": "Fia",
+  "description": "A calm, translucent Liquid Glass browser designed around clarity and focus.",
+  "start_url": "./",
   "display": "standalone",
-  "orientation": "any",
-  "background_color": "#0E1116",
-  "theme_color": "#0E1116",
+  "background_color": "#F7F7F5",
+  "theme_color": "#F7F7F5",
   "icons": [
     {
       "src": "./assets/icon.svg",

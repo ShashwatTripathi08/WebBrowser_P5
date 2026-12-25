@@ -1,0 +1,14 @@
+{
+  "name": "fia-browser",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Fia — calm Liquid Glass mobile & iPad-inspired web browser with integrated search, Reader View, and customizable Safari-style Start Page.",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node --watch server.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

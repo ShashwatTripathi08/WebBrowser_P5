@@ -1,5 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
-  <rect width="128" height="128" rx="30" fill="#0E1116"/>
-  <path d="M24 92 C24 58 44 34 64 34 C84 34 104 58 104 92 C88 84 74 82 64 82 C54 82 40 84 24 92 Z" fill="#ECEFF4"/>
-  <circle cx="64" cy="59" r="9" fill="#7AA2F7"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="Fia">
+  <defs>
+    <linearGradient id="fia-tile" x1="12" y1="4" x2="52" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#222226"/>
+      <stop offset="100%" stop-color="#111114"/>
+    </linearGradient>
+    <linearGradient id="fia-sun" x1="33" y1="31" x2="45" y2="41" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE047"/>
+      <stop offset="100%" stop-color="#EAB308"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#fia-tile)"/>
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="15.25" stroke="rgba(255,255,255,0.12)" stroke-width="1.5"/>
+  <!-- Architectural slanted F spine & canopy (negative-space portal geometry) -->
+  <path d="M23.1 16H44.6C46.4 16 47.7 17.7 47.2 19.4L46.1 23.8C45.8 25.2 44.5 26.2 43.1 26.2H31.0L27.7 45.6C27.5 47.0 26.3 48.0 24.9 48.0H20.3C18.6 48.0 17.3 46.5 17.6 44.8L20.5 19.2C20.8 17.4 22.3 16 23.1 16Z" fill="#FAF9F5"/>
+  <!-- Floating sunlit yellow refraction bar -->
+  <path d="M33.2 31.4H41.9C43.5 31.4 44.7 32.9 44.3 34.4L43.5 38.0C43.2 39.3 42.0 40.2 40.6 40.2H32.1C30.8 40.2 29.8 39.0 30.0 37.7L30.7 33.6C30.9 32.3 32.0 31.4 33.2 31.4Z" fill="url(#fia-sun)"/>
 </svg>
